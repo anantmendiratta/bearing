@@ -1,0 +1,36 @@
+# Default configuration — applies to all projects
+# Override project-specific values in project.yml
+
+output_dir: ".technology-radar"
+
+exclude_paths:
+  - node_modules
+  - .venv
+  - venv
+  - env
+  - __pycache__
+  - .git
+  - .tox
+  - dist
+  - build
+  - "*.egg-info"
+
+risky_packages: []
+
+secret_patterns:
+  - name: "generic_secret"
+    pattern: '(?i)(secret|password|passwd|api_key|apikey|token|private_key)\s*=\s*[''"][^''\"]{8,}[''"]'
+  - name: "aws_secret"
+    pattern: '(?i)aws_secret_access_key\s*=\s*[A-Za-z0-9/+=]{20,}'
+  - name: "private_key_header"
+    pattern: '-----BEGIN (RSA |EC |DSA )?PRIVATE KEY-----'
+
+secret_scan_skip:
+  - ".env.example"
+  - ".env.sample"
+  - "*.md"
+
+golden_state:
+  weights: {}
+  skip: []
+

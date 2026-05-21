@@ -1,0 +1,23 @@
+# Project-specific overrides — edit this for each repo
+
+project:
+  name: ""          # fill in
+  owner: ""         # fill in — team or person
+  description: ""   # one line
+
+risky_packages: []
+# Example:
+# risky_packages:
+#   - name: Pillow
+#     reason: "Known CVEs below 10.0.0"
+#     safe_above: "10.0.0"
+
+golden_state:
+  weights: {}       # override specific check weights
+  skip: []          # skip checks not relevant to this project
+  # Example:
+  # skip:
+  #   - has_backup_docs
+
+output_dir: ".technology-radar"
+

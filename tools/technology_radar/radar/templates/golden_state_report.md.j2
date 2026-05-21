@@ -1,0 +1,28 @@
+# Golden State Report
+
+{{ emoji }} **{{ report.golden_state_score }}/100** ({{ report.golden_state_band }})
+
+| Status | Count |
+|---|---:|
+| PASS | {{ counts.PASS }} |
+| WARNING | {{ counts.WARNING }} |
+| FAIL | {{ counts.FAIL }} |
+| UNKNOWN | {{ counts.UNKNOWN }} |
+
+{% for category in categories %}
+## {{ category }}
+
+{% for check in checks if check.category == category %}
+### {{ check.status }}: {{ check.name }}
+
+- Severity: {{ check.severity }}
+{% if check.evidence -%}
+- Evidence: {{ check.evidence|join(", ") }}
+{% endif -%}
+{% if check.status in ["FAIL", "WARNING", "UNKNOWN"] and check.recommendation -%}
+- Recommendation: {{ check.recommendation }}
+{% endif %}
+
+{% endfor %}
+{% endfor %}
+

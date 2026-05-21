@@ -1,0 +1,41 @@
+# Bearing Technology Inventory
+
+- Scan time: `{{ report.scan_time }}`
+- Golden State: **{{ report.golden_state_score }}/100** ({{ report.golden_state_band }})
+- Technologies detected: **{{ report.technologies|length }}**
+- Secret warnings: **{{ report.secret_warnings|length }}**
+
+## Summary
+
+| Category | Count |
+|---|---:|
+{% for category, items in grouped.items() -%}
+| {{ category }} | {{ items|length }} |
+{% endfor %}
+
+## Technologies
+
+{% for category, items in grouped.items() %}
+### {{ category }}
+
+| Name | Version | Confidence | Risky | Sources | Notes |
+|---|---|---|---|---|---|
+{% for item in items -%}
+| {{ item.name }} | {{ item.version }} | {{ item.confidence }} | {{ "yes" if item.risky else "no" }} | {{ item.source_files|sort|join(", ") }} | {{ item.notes }} |
+{% endfor %}
+
+{% endfor %}
+{% if report.risky_deps %}
+## Risky Dependencies
+
+{% for item in report.risky_deps|sort(attribute="name") -%}
+- **{{ item.name }}** {{ item.version }}: {{ item.notes }}
+{% endfor %}
+
+{% endif %}
+## Secret Warnings
+
+{{ report.secret_warnings|length }} warning(s). Matched values are never stored.
+{% for warning in report.secret_warnings -%}
+- {{ warning.file }}:{{ warning.line }} `{{ warning.pattern }}`
+{% endfor %}

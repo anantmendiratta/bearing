@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bearing Console</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f3ee;
+      --surface: #fbfaf6;
+      --surface-2: #ffffff;
+      --ink: #171717;
+      --ink-soft: #4b4f52;
+      --muted: #767b7f;
+      --line: #dedbd2;
+      --line-strong: #c8c3b7;
+      --green: #2f7d57;
+      --green-bg: #e8f3ec;
+      --amber: #9b6a16;
+      --amber-bg: #f6ead2;
+      --red: #a33b32;
+      --red-bg: #f6dfdc;
+      --gray: #68727c;
+      --gray-bg: #eceff1;
+      --accent: #253b36;
+      --focus: #1f6f8b;
+      --mono: "SFMono-Regular", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sans: "Geist", "Satoshi", "Aptos", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        linear-gradient(90deg, rgba(23, 23, 23, 0.04) 1px, transparent 1px) 0 0 / 80px 80px,
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+    }
+
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(251, 250, 246, 0.86);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 4px 2px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .brand-title {
+      font-weight: 760;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      color: var(--ink-soft);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .nav button:hover,
+    .nav button:focus-visible {
+      background: #ece8dd;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .nav button:active {
+      transform: translateY(1px);
+    }
+
+    .nav button.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: inherit;
+      opacity: .72;
+    }
+
+    .rail-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 26px 30px 40px;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    h1 {
+      margin-top: 4px;
+      font-size: clamp(28px, 4vw, 54px);
+      line-height: .96;
+      font-weight: 780;
+      letter-spacing: 0;
+    }
+
+    .path {
+      margin-top: 10px;
+      max-width: 92ch;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .scoreplate {
+      min-width: 180px;
+      padding: 14px 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .score {
+      font-family: var(--mono);
+      font-size: 38px;
+      line-height: 1;
+      font-weight: 780;
+    }
+
+    .band {
+      margin-top: 6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: .06em;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: rise 220ms ease both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .layout-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(251, 250, 246, .82);
+    }
+
+    .panel-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 760;
+    }
+
+    .panel-note {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel-body {
+      padding: 16px 18px 18px;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .health-cell {
+      min-height: 88px;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .health-cell:last-child {
+      border-right: 0;
+    }
+
+    .health-value {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 780;
+    }
+
+    .health-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .summary-item,
+    .action,
+    .standard-row,
+    .tech-row,
+    .risk-row,
+    .evidence-row {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+    }
+
+    .summary-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 12px;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 7px;
+    }
+
+    .summary-value {
+      min-height: 22px;
+      color: var(--ink);
+      font-weight: 680;
+      overflow-wrap: anywhere;
+    }
+
+    .journey {
+      display: grid;
+      gap: 10px;
+    }
+
+    .journey-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) 48px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .journey-name {
+      font-weight: 720;
+      text-transform: capitalize;
+    }
+
+    .track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e7e4dc;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .segment-pass {
+      background: var(--green);
+    }
+
+    .segment-warning {
+      background: var(--amber);
+    }
+
+    .segment-fail {
+      background: var(--red);
+    }
+
+    .segment-unknown {
+      background: var(--gray);
+    }
+
+    .ratio {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .actions-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .action:first-child,
+    .standard-row:first-child,
+    .tech-row:first-child,
+    .risk-row:first-child,
+    .evidence-row:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .action {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .action button,
+    .standard-row button,
+    .tech-row button {
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+
+    .action-title,
+    .row-title {
+      font-weight: 740;
+    }
+
+    .action-meta,
+    .row-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .badge.pass {
+      background: var(--green-bg);
+      border-color: #badbc7;
+      color: var(--green);
+    }
+
+    .badge.warning {
+      background: var(--amber-bg);
+      border-color: #e4c98e;
+      color: var(--amber);
+    }
+
+    .badge.fail {
+      background: var(--red-bg);
+      border-color: #e3aaa5;
+      color: var(--red);
+    }
+
+    .badge.unknown,
+    .badge.neutral {
+      background: var(--gray-bg);
+      border-color: #d5dadd;
+      color: var(--gray);
+    }
+
+    .console-grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .filterbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    select,
+    input[type="search"] {
+      height: 36px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 0 10px;
+      min-width: 160px;
+    }
+
+    input[type="search"] {
+      min-width: 260px;
+    }
+
+    .toggle {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 0 10px;
+      background: var(--surface-2);
+    }
+
+    .standard-list,
+    .tech-list,
+    .risk-list,
+    .evidence-list {
+      max-height: 68dvh;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .standard-row,
+    .tech-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .standard-row.selected,
+    .tech-row.selected {
+      margin-inline: -10px;
+      padding-inline: 10px;
+      border-radius: 7px;
+      background: #eeebe2;
+    }
+
+    .detail {
+      min-height: 420px;
+    }
+
+    .detail-title {
+      font-size: 28px;
+      line-height: 1.05;
+      font-weight: 780;
+      margin-bottom: 12px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .detail-stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 10px;
+    }
+
+    .detail-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 5px;
+    }
+
+    .detail-stat strong {
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .evidence-block {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .evidence-block h3 {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .evidence-block ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .evidence-block li {
+      padding: 9px 12px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .evidence-block li:first-child {
+      border-top: 0;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .45);
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .risk-row,
+    .evidence-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .secret-location {
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: static;
+        height: auto;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .layout-overview,
+      .console-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .standard-list,
+      .tech-list,
+      .risk-list,
+      .evidence-list {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .content {
+        padding: 18px 14px 32px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .scoreplate {
+        min-width: 0;
+      }
+
+      .health-grid,
+      .summary-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .health-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .health-cell:last-child {
+        border-bottom: 0;
+      }
+
+      .nav {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      input[type="search"],
+      select {
+        min-width: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">
+        <div class="mark">TR</div>
+        <div>
+          <div class="brand-title">Bearing</div>
+          <div class="brand-subtitle">Golden State Console</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Dashboard sections">
+        <button type="button" data-view-target="overview" class="active">Overview <span class="nav-count" id="nav-score"></span></button>
+        <button type="button" data-view-target="golden">Golden State <span class="nav-count" id="nav-fails"></span></button>
+        <button type="button" data-view-target="radar">Technology Inventory <span class="nav-count" id="nav-tech"></span></button>
+        <button type="button" data-view-target="risks">Risks <span class="nav-count" id="nav-risks"></span></button>
+        <button type="button" data-view-target="evidence">Evidence <span class="nav-count" id="nav-evidence"></span></button>
+        <button type="button" data-view-target="diff">Diff <span class="nav-count" id="nav-diff"></span></button>
+      </nav>
+      <div class="rail-foot">
+        <div id="rail-repo"></div>
+        <div class="mono" id="rail-time"></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Repository standard posture</div>
+          <h1 id="repo-title">Golden State</h1>
+          <p class="path" id="repo-path"></p>
+        </div>
+        <div class="scoreplate">
+          <div class="score" id="score-value"></div>
+          <div class="band" id="score-band"></div>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="layout-overview">
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Standards Journey</h2>
+                  <p class="panel-note">The repo is scored by standards that can be inspected and improved one check at a time.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="health-grid" id="health-grid"></div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:18px">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Golden State Tracks</h2>
+                  <p class="panel-note">Each track shows pass, warning, fail, and unknown checks as a standards path.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="journey" id="journey"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Next Actions</h2>
+                  <p class="panel-note">Highest impact checks first, ranked by status, severity, and weight.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="actions-list" id="next-actions"></div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:18px">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Component Context</h2>
+                  <p class="panel-note">Detected signals from manifests, settings, workflow files, and source references.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="summary-grid" id="repo-summary"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-golden">
+        <div class="console-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Standards</h2>
+                <p class="panel-note">Select a check to inspect evidence and pass criteria.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="filterbar">
+                <select id="check-status-filter" aria-label="Filter checks by status"></select>
+                <select id="check-category-filter" aria-label="Filter checks by category"></select>
+              </div>
+              <div class="standard-list" id="standard-list"></div>
+            </div>
+          </div>
+          <div class="panel detail">
+            <div class="panel-body" id="check-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-radar">
+        <div class="console-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Technologies</h2>
+                <p class="panel-note">Browse detected technology by category, confidence, and source.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="filterbar">
+                <select id="tech-category-filter" aria-label="Filter technologies by category"></select>
+                <input id="tech-search" type="search" placeholder="Search technology">
+                <label class="toggle"><input id="risky-only" type="checkbox"> Risky only</label>
+              </div>
+              <div class="tech-list" id="tech-list"></div>
+            </div>
+          </div>
+          <div class="panel detail">
+            <div class="panel-body" id="tech-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-risks">
+        <div class="layout-overview">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Risk Register</h2>
+                <p class="panel-note">Risky dependencies and standards failures that should be handled first.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="risk-list" id="risk-list"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Secret Warnings</h2>
+                <p class="panel-note">Only location and pattern are shown. Matched values are discarded before rendering.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="risk-list" id="secret-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-evidence">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Evidence Index</h2>
+              <p class="panel-note">Every source reference linked to checks, technologies, or secret warnings.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="filterbar">
+              <input id="evidence-search" type="search" placeholder="Search evidence">
+            </div>
+            <div class="evidence-list" id="evidence-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-diff">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Change Since Previous Scan</h2>
+              <p class="panel-note">Score movement is computed from the previous JSON report when present.</p>
+            </div>
+          </div>
+          <div class="panel-body" id="diff-body"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="application/json" id="dashboard-data">{{ dashboard_json }}</script>
+  <script>
+    (function () {
+      "use strict";
+
+      var statusOrder = ["PASS", "WARNING", "FAIL", "UNKNOWN"];
+      var severityOrder = { high: 0, medium: 1, low: 2 };
+      var report = {};
+      try {
+        report = JSON.parse(document.getElementById("dashboard-data").textContent || "{}");
+      } catch (error) {
+        report = {};
+      }
+
+      var checks = Array.isArray(report.golden_checks) ? report.golden_checks : [];
+      var tech = Array.isArray(report.technologies) ? report.technologies : [];
+      var risks = Array.isArray(report.risky_deps) ? report.risky_deps : [];
+      var secrets = Array.isArray(report.secret_warnings) ? report.secret_warnings : [];
+      var nextActions = Array.isArray(report.next_actions) ? report.next_actions : [];
+      var standards = Array.isArray(report.standards_by_category) ? report.standards_by_category : [];
+      var evidence = Array.isArray(report.evidence_index) ? report.evidence_index : [];
+      var selectedCheckId = checks.length ? checks.find(function (check) { return check.status === "FAIL"; })?.id || checks[0].id : "";
+      var selectedTechName = tech.length ? tech[0].name : "";
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function make(tag, className, value) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined && value !== null) node.textContent = String(value);
+        return node;
+      }
+
+      function clear(node) {
+        node.textContent = "";
+      }
+
+      function valueText(value) {
+        if (Array.isArray(value)) return value.length ? value.join(", ") : "Not detected";
+        if (value === undefined || value === null || value === "") return "Not detected";
+        return String(value);
+      }
+
+      function normalizeStatus(value) {
+        var status = String(value || "UNKNOWN").toUpperCase();
+        return statusOrder.indexOf(status) === -1 ? "UNKNOWN" : status;
+      }
+
+      function statusClass(value) {
+        return normalizeStatus(value).toLowerCase();
+      }
+
+      function badge(value, extra) {
+        return make("span", "badge " + (extra || statusClass(value)), value);
+      }
+
+      function sortedUnique(items, key) {
+        var seen = {};
+        items.forEach(function (item) {
+          if (item && item[key]) seen[String(item[key])] = true;
+        });
+        return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
+      }
+
+      function fillSelect(id, values, label) {
+        var select = byId(id);
+        clear(select);
+        var all = make("option", "", label);
+        all.value = "";
+        select.appendChild(all);
+        values.forEach(function (value) {
+          var option = make("option", "", value);
+          option.value = value;
+          select.appendChild(option);
+        });
+      }
+
+      function showView(name) {
+        document.querySelectorAll(".view").forEach(function (view) {
+          view.classList.toggle("active", view.id === "view-" + name);
+        });
+        document.querySelectorAll("[data-view-target]").forEach(function (button) {
+          button.classList.toggle("active", button.getAttribute("data-view-target") === name);
+        });
+      }
+
+      function goToCheck(id) {
+        selectedCheckId = id;
+        showView("golden");
+        renderStandards();
+        renderCheckDetail();
+      }
+
+      function goToTech(name) {
+        selectedTechName = name;
+        showView("radar");
+        renderTechnologyList();
+        renderTechDetail();
+      }
+
+      function initShell() {
+        var summary = report.repo_summary || {};
+        byId("repo-title").textContent = summary.name || "Golden State";
+        byId("repo-path").textContent = report.repo_path || "";
+        byId("rail-repo").textContent = summary.name || "";
+        byId("rail-time").textContent = report.scan_time || "";
+        byId("score-value").textContent = String(report.golden_state_score ?? "n/a");
+        byId("score-band").textContent = String(report.golden_state_band || "unknown") + " band";
+        byId("nav-score").textContent = String(report.golden_state_score ?? "");
+        byId("nav-fails").textContent = String((report.status_counts || {}).FAIL || 0);
+        byId("nav-tech").textContent = String(tech.length);
+        byId("nav-risks").textContent = String(risks.length + secrets.length);
+        byId("nav-evidence").textContent = String(evidence.length);
+        byId("nav-diff").textContent = report.score_delta === null || report.score_delta === undefined ? "n/a" : String(report.score_delta);
+
+        document.querySelectorAll("[data-view-target]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            showView(button.getAttribute("data-view-target"));
+          });
+        });
+      }
+
+      function renderOverview() {
+        var counts = report.status_counts || {};
+        var cells = [
+          ["Score", String(report.golden_state_score ?? "n/a"), String(report.golden_state_band || "unknown")],
+          ["Passed", counts.PASS || 0, "checks"],
+          ["Warnings", counts.WARNING || 0, "checks"],
+          ["Failed", counts.FAIL || 0, "checks"],
+          ["Unknown", counts.UNKNOWN || 0, "checks"]
+        ];
+        var grid = byId("health-grid");
+        clear(grid);
+        cells.forEach(function (cell) {
+          var node = make("div", "health-cell");
+          node.appendChild(make("div", "health-label", cell[0]));
+          node.appendChild(make("div", "health-value", cell[1]));
+          node.appendChild(make("div", "muted", cell[2]));
+          grid.appendChild(node);
+        });
+
+        var journey = byId("journey");
+        clear(journey);
+        standards.forEach(function (track) {
+          var row = make("div", "journey-row");
+          row.appendChild(make("div", "journey-name", track.category));
+          var rail = make("div", "track");
+          [["pass", "segment-pass"], ["warning", "segment-warning"], ["fail", "segment-fail"], ["unknown", "segment-unknown"]].forEach(function (item) {
+            var count = track[item[0]] || 0;
+            if (!count) return;
+            var segment = make("div", item[1]);
+            segment.style.width = String((count / track.total) * 100) + "%";
+            rail.appendChild(segment);
+          });
+          row.appendChild(rail);
+          row.appendChild(make("div", "ratio", String(track.pass || 0) + "/" + String(track.total || 0)));
+          journey.appendChild(row);
+        });
+
+        var actions = byId("next-actions");
+        clear(actions);
+        if (!nextActions.length) {
+          actions.appendChild(make("div", "empty", "No immediate actions. All checks are passing."));
+        } else {
+          nextActions.forEach(function (action) {
+            var row = make("div", "action");
+            var button = make("button");
+            button.type = "button";
+            button.addEventListener("click", function () { goToCheck(action.id); });
+            button.appendChild(make("div", "action-title", action.name));
+            button.appendChild(make("div", "action-meta", action.category + " · " + action.severity + " · weight " + action.weight));
+            row.appendChild(button);
+            row.appendChild(badge(action.status));
+            actions.appendChild(row);
+          });
+        }
+
+        var repoSummary = byId("repo-summary");
+        clear(repoSummary);
+        var s = report.repo_summary || {};
+        [
+          ["Language", s.language],
+          ["Runtime", s.runtime],
+          ["Framework", s.frameworks],
+          ["Datastore", s.datastores],
+          ["Cache", s.caches],
+          ["Cloud", s.cloud],
+          ["CI/CD", s.ci_cd],
+          ["Package Manager", s.package_managers]
+        ].forEach(function (item) {
+          var node = make("div", "summary-item");
+          node.appendChild(make("div", "summary-label", item[0]));
+          node.appendChild(make("div", "summary-value", valueText(item[1])));
+          repoSummary.appendChild(node);
+        });
+      }
+
+      function renderStandards() {
+        var statusFilter = byId("check-status-filter").value;
+        var categoryFilter = byId("check-category-filter").value;
+        var list = byId("standard-list");
+        clear(list);
+        var filtered = checks.filter(function (check) {
+          return (!statusFilter || normalizeStatus(check.status) === statusFilter) && (!categoryFilter || check.category === categoryFilter);
+        }).sort(function (a, b) {
+          return String(a.category || "").localeCompare(String(b.category || "")) ||
+            statusOrder.indexOf(normalizeStatus(a.status)) - statusOrder.indexOf(normalizeStatus(b.status)) ||
+            (severityOrder[a.severity] || 9) - (severityOrder[b.severity] || 9) ||
+            String(a.id || "").localeCompare(String(b.id || ""));
+        });
+        if (!filtered.length) {
+          list.appendChild(make("div", "empty", "No standards match the current filters."));
+          return;
+        }
+        if (!filtered.some(function (check) { return check.id === selectedCheckId; })) {
+          selectedCheckId = filtered[0].id;
+        }
+        filtered.forEach(function (check) {
+          var row = make("div", "standard-row" + (check.id === selectedCheckId ? " selected" : ""));
+          var button = make("button");
+          button.type = "button";
+          button.addEventListener("click", function () {
+            selectedCheckId = check.id;
+            renderStandards();
+            renderCheckDetail();
+          });
+          button.appendChild(make("div", "row-title", check.name));
+          button.appendChild(make("div", "row-meta", check.category + " · " + check.severity + " · " + check.evidence.length + " evidence"));
+          row.appendChild(button);
+          row.appendChild(badge(check.status));
+          list.appendChild(row);
+        });
+      }
+
+      function renderCheckDetail() {
+        var detail = byId("check-detail");
+        clear(detail);
+        var check = checks.find(function (item) { return item.id === selectedCheckId; });
+        if (!check) {
+          detail.appendChild(make("div", "empty", "Select a standard to inspect."));
+          return;
+        }
+        detail.appendChild(make("div", "eyebrow", check.id));
+        detail.appendChild(make("h2", "detail-title", check.name));
+        detail.appendChild(badge(check.status));
+
+        var grid = make("div", "detail-grid");
+        [["Category", check.category], ["Severity", check.severity], ["Weight", check.weight], ["Evidence", check.evidence.length]].forEach(function (item) {
+          var stat = make("div", "detail-stat");
+          stat.appendChild(make("span", "", item[0]));
+          stat.appendChild(make("strong", "", item[1]));
+          grid.appendChild(stat);
+        });
+        detail.appendChild(grid);
+
+        var recommendation = make("div", "evidence-block");
+        recommendation.appendChild(make("h3", "", "How this passes"));
+        var recList = make("ul");
+        recList.appendChild(make("li", "", check.recommendation || "No recommendation was provided."));
+        recommendation.appendChild(recList);
+        detail.appendChild(recommendation);
+
+        var evidenceBlock = make("div", "evidence-block");
+        evidenceBlock.appendChild(make("h3", "", "Evidence"));
+        var list = make("ul");
+        if (Array.isArray(check.evidence) && check.evidence.length) {
+          check.evidence.forEach(function (item) { list.appendChild(make("li", "", item)); });
+        } else {
+          list.appendChild(make("li", "", "No evidence was found for this check."));
+        }
+        evidenceBlock.appendChild(list);
+        detail.appendChild(evidenceBlock);
+      }
+
+      function renderTechnologyList() {
+        var categoryFilter = byId("tech-category-filter").value;
+        var search = byId("tech-search").value.toLowerCase();
+        var riskyOnly = byId("risky-only").checked;
+        var list = byId("tech-list");
+        clear(list);
+        var filtered = tech.filter(function (item) {
+          var haystack = [item.name, item.category, item.version, item.notes, (item.source_files || []).join(" ")].join(" ").toLowerCase();
+          return (!categoryFilter || item.category === categoryFilter) && (!search || haystack.indexOf(search) !== -1) && (!riskyOnly || item.risky);
+        }).sort(function (a, b) {
+          return String(a.category || "").localeCompare(String(b.category || "")) || String(a.name || "").localeCompare(String(b.name || ""));
+        });
+        if (!filtered.length) {
+          list.appendChild(make("div", "empty", "No technologies match the current filters."));
+          return;
+        }
+        if (!filtered.some(function (item) { return item.name === selectedTechName; })) {
+          selectedTechName = filtered[0].name;
+        }
+        filtered.forEach(function (item) {
+          var row = make("div", "tech-row" + (item.name === selectedTechName ? " selected" : ""));
+          var button = make("button");
+          button.type = "button";
+          button.addEventListener("click", function () {
+            selectedTechName = item.name;
+            renderTechnologyList();
+            renderTechDetail();
+          });
+          button.appendChild(make("div", "row-title", item.name));
+          button.appendChild(make("div", "row-meta", item.category + " · " + (item.version || "no version") + " · " + item.confidence));
+          row.appendChild(button);
+          row.appendChild(badge(item.risky ? "Risk" : item.status, item.risky ? "warning" : "neutral"));
+          list.appendChild(row);
+        });
+      }
+
+      function renderTechDetail() {
+        var detail = byId("tech-detail");
+        clear(detail);
+        var item = tech.find(function (entry) { return entry.name === selectedTechName; });
+        if (!item) {
+          detail.appendChild(make("div", "empty", "Select a technology to inspect."));
+          return;
+        }
+        detail.appendChild(make("div", "eyebrow", item.category));
+        detail.appendChild(make("h2", "detail-title", item.name));
+        detail.appendChild(badge(item.risky ? "Risky" : item.confidence, item.risky ? "warning" : "neutral"));
+
+        var grid = make("div", "detail-grid");
+        [["Version", item.version || "Unknown"], ["Status", item.status], ["Confidence", item.confidence], ["Sources", (item.source_files || []).length]].forEach(function (pair) {
+          var stat = make("div", "detail-stat");
+          stat.appendChild(make("span", "", pair[0]));
+          stat.appendChild(make("strong", "", pair[1]));
+          grid.appendChild(stat);
+        });
+        detail.appendChild(grid);
+        if (item.notes) detail.appendChild(make("p", "muted", item.notes));
+
+        var sources = make("div", "evidence-block");
+        sources.appendChild(make("h3", "", "Source Files"));
+        var list = make("ul");
+        if (Array.isArray(item.source_files) && item.source_files.length) {
+          item.source_files.forEach(function (source) { list.appendChild(make("li", "", source)); });
+        } else {
+          list.appendChild(make("li", "", "No source files recorded."));
+        }
+        sources.appendChild(list);
+        detail.appendChild(sources);
+      }
+
+      function renderRisks() {
+        var riskList = byId("risk-list");
+        clear(riskList);
+        var failed = checks.filter(function (check) { return check.status === "FAIL"; });
+        var rows = failed.map(function (check) {
+          return { title: check.name, meta: check.category + " · " + check.severity + " · weight " + check.weight, status: check.status, id: check.id };
+        }).concat(risks.map(function (item) {
+          return { title: item.name, meta: item.category + " · " + (item.version || "no version"), status: "WARNING", tech: item.name };
+        }));
+        if (!rows.length) {
+          riskList.appendChild(make("div", "empty", "No risks detected."));
+        } else {
+          rows.forEach(function (row) {
+            var node = make("div", "risk-row");
+            var button = make("button");
+            button.type = "button";
+            button.addEventListener("click", function () { row.id ? goToCheck(row.id) : goToTech(row.tech); });
+            button.appendChild(make("div", "row-title", row.title));
+            button.appendChild(make("div", "row-meta", row.meta));
+            node.appendChild(button);
+            node.appendChild(badge(row.status));
+            riskList.appendChild(node);
+          });
+        }
+
+        var secretList = byId("secret-list");
+        clear(secretList);
+        if (!secrets.length) {
+          secretList.appendChild(make("div", "empty", "No secret warnings detected."));
+        } else {
+          secrets.forEach(function (warning) {
+            var row = make("div", "risk-row");
+            var body = make("div");
+            body.appendChild(make("div", "secret-location", String(warning.file || "unknown") + ":" + String(warning.line || "0")));
+            body.appendChild(make("div", "row-meta", String(warning.pattern || "pattern") + " · value redacted"));
+            row.appendChild(body);
+            row.appendChild(badge("Redacted", "fail"));
+            secretList.appendChild(row);
+          });
+        }
+      }
+
+      function renderEvidence() {
+        var list = byId("evidence-list");
+        var query = byId("evidence-search").value.toLowerCase();
+        clear(list);
+        var filtered = evidence.filter(function (item) {
+          return !query || JSON.stringify(item).toLowerCase().indexOf(query) !== -1;
+        });
+        if (!filtered.length) {
+          list.appendChild(make("div", "empty", "No evidence matches the current search."));
+          return;
+        }
+        filtered.forEach(function (item) {
+          var row = make("div", "evidence-row");
+          var body = make("div");
+          body.appendChild(make("div", "secret-location", item.source));
+          var parts = [];
+          if (item.checks && item.checks.length) parts.push("checks: " + item.checks.join(", "));
+          if (item.technologies && item.technologies.length) parts.push("tech: " + item.technologies.join(", "));
+          if (item.secret_warnings && item.secret_warnings.length) parts.push("secrets: " + item.secret_warnings.join(", "));
+          body.appendChild(make("div", "row-meta", parts.join(" · ") || "source reference"));
+          row.appendChild(body);
+          row.appendChild(badge(parts.length ? "linked" : "source", "neutral"));
+          list.appendChild(row);
+        });
+      }
+
+      function renderDiff() {
+        var root = byId("diff-body");
+        clear(root);
+        var delta = report.score_delta;
+        if (delta === null || delta === undefined) {
+          root.appendChild(make("div", "empty", "No previous scan is available for comparison."));
+          return;
+        }
+        var headline = make("div", "detail-title", delta > 0 ? "Score improved" : delta < 0 ? "Score regressed" : "Score unchanged");
+        root.appendChild(headline);
+        var grid = make("div", "detail-grid");
+        [["Current", String(report.golden_state_score)], ["Delta", String(delta)], ["Band", report.golden_state_band], ["Previous", String(report.golden_state_score - delta)]].forEach(function (pair) {
+          var stat = make("div", "detail-stat");
+          stat.appendChild(make("span", "", pair[0]));
+          stat.appendChild(make("strong", "", pair[1]));
+          grid.appendChild(stat);
+        });
+        root.appendChild(grid);
+      }
+
+      function initFilters() {
+        fillSelect("check-status-filter", statusOrder, "All statuses");
+        fillSelect("check-category-filter", sortedUnique(checks, "category"), "All categories");
+        fillSelect("tech-category-filter", sortedUnique(tech, "category"), "All categories");
+        byId("check-status-filter").addEventListener("change", function () { renderStandards(); renderCheckDetail(); });
+        byId("check-category-filter").addEventListener("change", function () { renderStandards(); renderCheckDetail(); });
+        byId("tech-category-filter").addEventListener("change", function () { renderTechnologyList(); renderTechDetail(); });
+        byId("tech-search").addEventListener("input", function () { renderTechnologyList(); renderTechDetail(); });
+        byId("risky-only").addEventListener("change", function () { renderTechnologyList(); renderTechDetail(); });
+        byId("evidence-search").addEventListener("input", renderEvidence);
+      }
+
+      initShell();
+      initFilters();
+      renderOverview();
+      renderStandards();
+      renderCheckDetail();
+      renderTechnologyList();
+      renderTechDetail();
+      renderRisks();
+      renderEvidence();
+      renderDiff();
+    }());
+  </script>
+</body>
+</html>
